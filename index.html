@@ -54,6 +54,12 @@
   .lang button { background: none; border: none; color: var(--dim); padding: 4px 8px; text-decoration: underline; }
   .lang button[aria-pressed="true"] { color: var(--cyan); text-decoration: none; }
   .hidden { display: none; }
+  /* Session 55 : email demandé avant de donner le code (liste de diffusion de l'auteur, Brevo). */
+  #mail { margin-top: 6px; flex-direction: column; }
+  #mail input[type=email] { text-transform: none; letter-spacing: .02em; font-size: 18px; }
+  .consent { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.4; margin: 4px 0 6px; cursor: pointer; }
+  .consent input { flex: none; width: 18px; height: 18px; margin: 2px 0 0; padding: 0; accent-color: var(--green); }
+  .small { font-size: 13px; color: #8fd9ac; }
 </style>
 </head>
 <body>
@@ -68,6 +74,15 @@
         <button id="go" type="submit" data-t="button"></button>
       </form>
       <div id="out" class="out"><span class="cursor"></span></div>
+      <form id="mail" class="hidden" novalidate>
+        <p data-t="mailAsk"></p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;width:100%">
+          <input id="email" name="EMAIL" type="email" autocomplete="email" spellcheck="false" aria-label="Email">
+          <button id="mailGo" type="submit" data-t="mailButton"></button>
+        </div>
+        <label class="consent"><input id="consent" type="checkbox"><span data-t="consent"></span></label>
+        <p class="small" data-t="privacy"></p>
+      </form>
     </div>
   </div>
   <div class="lang"><button type="button" data-lang="fr">Français</button> · <button type="button" data-lang="en">English</button></div>
@@ -75,18 +90,28 @@
 <script>
 // Codes B chiffrés : chacun ne se déchiffre qu'avec son code A (PBKDF2-SHA256 → AES-CBC).
 // Clé de recherche : SHA-256 de "ravikcity|" + code A normalisé. Généré par Tools/ravikcity-site/BuildSite.cs.
-const REGISTRY = {"a1f8117c44648bd3a70881e67f50a81298cfcdd49925a763632933d53dc36543":["ujAhIPEj9PLBKAOMPtJuTg==","HGCp0qNos6fAn2PDAyyfMg=="],"f129511a68d73c2c1fb5ee518608d1b6c2766dd887d19cb49cbe2821b179cd06":["jzlsLwZkp5bMgpymrcPk4Q==","dF3/ylPrMEZIQ4XIOtyRDg=="],"6cf94d33b7aeab77de10e156fa35860e2e8f0021b10fb063bdc059fe2845ab78":["vNXrIZQOUkRCrhL4R3IldQ==","ZY6zlEfYsYeUrvpT+Qn7hw=="],"0dd2e757e5b61209a1ea5942e582ecf2131faaaa56523f69cbcb930f3d5f7f23":["qlMk4QygGYtR1HckDfkyGA==","j/nBGBeB7Ih9xsAYRmLv3w=="],"e3a1d00df0973eb560b2b5db6fbb92309c698d7066da815ef02a06af514ca17c":["iCFbRFjqs2qOjlgeeGs+gA==","Ahr+unnytK4DZawGUHd7VQ=="],"ff43bb2e75b8b89c13db0c41e98950a6d3583d9dd0e0d458b0e590f27e687156":["X1EyF8EcB2XWH34IAG61hA==","TRnxM1tiRzxPW81qn1jmBA=="],"d80fd7de08b403a0079d5b63e9e71977849ff3cfb2110aa197f5db3301f95d2e":["PA7I/BJOzYteQ4w0VacuMw==","m9GaGFxD90CuB9Yy/MMNmw=="],"e984bde81fda3db6916f24bf9f50e8172d607ad9f5861e6dae23b5d1cb8120c8":["/dWSM+g0XUqu4stgFyv/og==","btCdPWbbiTu/zap6xKOuLQ=="],"8898ee3ca52004ebaaced368302ec3b08fc28a9f08a521595a78c53fa7a1d5e1":["Ag73tXknjy8asLXFUrhtyw==","Kbr4gnjwHHGGPOMs74NmKQ=="],"f7ec53612ebb8b111924725d523d6e10f69151e12024cc162a13c834546492c0":["z+8kpFIhugcH6HCURiTy7g==","l8NBwRXjVTgwtUBtGhTzwQ=="],"8ac26de732a7fe2de66a8e66cc64b8f36dc8601757314e71320455fec4d38c0f":["O5D7qOLJD80yyp0BOwk68A==","VnLEnVV+G+DDd3NvpUKyEw=="],"efd954681f80be752ab25304291b97b883f36338e56199de81aa4e8d21489443":["xS4mGAMHH9wtv5QbfiJPVw==","dnJCOBjkaSt4SCH/TG9Ihw=="],"c0221f8d0f545cc335e53b5ad78364f2d8b0cbd885c4f21075a051bf11f3bdd1":["zJTQLqG5YTNHYqVtaUBEVw==","+T/2tNMoYpzw2FXqKYOblQ=="],"721bea3d4eb22173740da320b2ba1b02fef684db6264e0831ad4ebca99a5e889":["nF0ZN449YvBjU4boFwHJNA==","QcmwOIF1lkPsUaLpbsGK8A=="],"d7f74725293b5708466ef0131bcad8e25f07891910ac784e6a2cba1fdf492076":["D5PcCUZ0GEtXerLEoMagtA==","j7L/uH+KEKbSNwnGO7TgYQ=="],"2495ef00df0c46537bcbde404d6c4e4c3d22c2ea6645f3f9b70fce76fb0bed5e":["MyzAG07xgDdrQ9U5xDnsKQ==","VaZ/ypjvwAJhOw0UWJ94Vw=="],"9a6ee3d5ae3c14b40e6b0c5f036e108c9b01c02b4ceff4d9f93231d52184a99e":["IEdKsaU5vDnmqbSIrVxvEA==","A1Tw3uxOi5nO8+p3iAPLyQ=="],"9d191a308e1e342349603847e6c48227be6df75091071086be1ac41b915f355a":["pTtWw1BAsg4HhMDeSZx6Gg==","k5DJ986FeFR4cyeUa6GRLw=="],"0c4596fca81381d3bee89327381fac0a71d66f1a8c09fc3f259168be32bd7470":["Pax32gx/R1t5WCohHWaxLg==","Fkmy60u3veFv+F6waeEkLg=="],"d9c48429f08a6022eb60179c52ba3d5a7a6b7515ec8e94885de4d19f676838eb":["waHkC7/HVwth3ry0f5fUPA==","zNr/MSauIGnb7YHUgk8QsQ=="]};
+const REGISTRY = {"a1f8117c44648bd3a70881e67f50a81298cfcdd49925a763632933d53dc36543":["35R1D6awq6Vck2LtirqPHg==","33IQcAodkEqYsI5trxHGhw=="],"f129511a68d73c2c1fb5ee518608d1b6c2766dd887d19cb49cbe2821b179cd06":["gdLeEv55fdNeXKKf9Tsf4A==","1sni6uSbn6RloF58o/bNoA=="],"6cf94d33b7aeab77de10e156fa35860e2e8f0021b10fb063bdc059fe2845ab78":["hQOscs5OyGipBSZ2XfUWGw==","/1SZ3LtOukIhBtrpfLc93g=="],"0dd2e757e5b61209a1ea5942e582ecf2131faaaa56523f69cbcb930f3d5f7f23":["tKHN6pnY4BIx/Hdi2aGDEw==","ZUWzZZ8bb345wjDW2IOWnw=="],"e3a1d00df0973eb560b2b5db6fbb92309c698d7066da815ef02a06af514ca17c":["YLv5dcpHrIpFIz1aPPypWw==","XZAxmyJ2q3vUvMIkYtRhOA=="],"ff43bb2e75b8b89c13db0c41e98950a6d3583d9dd0e0d458b0e590f27e687156":["NXlB7OP5m9AdCOCeZboWrg==","znbPLYCNTTVKp3NIjqQQHg=="],"d80fd7de08b403a0079d5b63e9e71977849ff3cfb2110aa197f5db3301f95d2e":["AIwH0UYSQQDdA35LCkYktw==","EnF1fd0myOQcxvtsZ8Sljw=="],"e984bde81fda3db6916f24bf9f50e8172d607ad9f5861e6dae23b5d1cb8120c8":["QJjsSqaOC0SZ1wKRgh/Tbw==","w64zvdrxz8iTIQeXc+I7Fg=="],"8898ee3ca52004ebaaced368302ec3b08fc28a9f08a521595a78c53fa7a1d5e1":["2V29VsmLG7lnRjVgL9egKA==","CybHGGkKLltUUDUkpByZ5Q=="],"f7ec53612ebb8b111924725d523d6e10f69151e12024cc162a13c834546492c0":["NmsYT/7CI4iPuSot6QsKPA==","T9H/T4wBPgLy24cQVqzCzQ=="],"8ac26de732a7fe2de66a8e66cc64b8f36dc8601757314e71320455fec4d38c0f":["pFkeL5t8pcQ36EAbn88ZrA==","SN/Ja3qIzmYTSZsieTeNqg=="],"efd954681f80be752ab25304291b97b883f36338e56199de81aa4e8d21489443":["pt6V+xs2CaQsXYYg8XoJBA==","sFRZQG9XRu2SP4q0WflraQ=="],"c0221f8d0f545cc335e53b5ad78364f2d8b0cbd885c4f21075a051bf11f3bdd1":["vvfxqTcVIqGq3tGkgYjdCg==","ouEdNZIbT2Py607bJ6FLAA=="],"721bea3d4eb22173740da320b2ba1b02fef684db6264e0831ad4ebca99a5e889":["t6MBsBH5oQ1AhnEaK5mLVg==","w4KtOxu9e4UIg12CXNYzEw=="],"d7f74725293b5708466ef0131bcad8e25f07891910ac784e6a2cba1fdf492076":["mW2Q2Vd7fKRsYzklEL6Vyg==","zREVT7XRXaid2qRZfcBhbw=="],"2495ef00df0c46537bcbde404d6c4e4c3d22c2ea6645f3f9b70fce76fb0bed5e":["em8SJXhKlgglF7Z2m66Naw==","yc6fLgtpf3CE5CitPTEftw=="],"9a6ee3d5ae3c14b40e6b0c5f036e108c9b01c02b4ceff4d9f93231d52184a99e":["s1FZjRdExfKYQcmTDkOS0w==","hlU83PidW86Mz0kXk3Rfbw=="],"9d191a308e1e342349603847e6c48227be6df75091071086be1ac41b915f355a":["MPQeoX4y/jwF/0tqJMKjow==","plvQeDmy72ZXpouMlbFYig=="],"0c4596fca81381d3bee89327381fac0a71d66f1a8c09fc3f259168be32bd7470":["x3GbeEa+0TEqRIyxY0iy2Q==","DehCYfj6ogiQwWjKDF9gPw=="],"d9c48429f08a6022eb60179c52ba3d5a7a6b7515ec8e94885de4d19f676838eb":["cU98cOcBgZizptHa1W1l5g==","bujo6MWv5JsTrAxCaLgQPg=="]};
 const KDF_SALT = "ravikcity-site|v1", KDF_ROUNDS = 100000;
+// Adresse d'envoi du formulaire d'inscription Brevo de l'auteur (« action » du formulaire intégré, …sibforms.com/serve/…).
+const MAILING_URL = "https://d9d2e437.sibforms.com/v2/serve/MUIFABeM6gGU9y9CJskEq7KFlVbMGDyWDED3VVsfduSJ7IXZtOouZYT9nHsKImBpCQ1HsoMIeFKuHtONcMpixqbVlDJ4FWeF0f_Ht44PVGdCvRkVE8bugSDWrKLmFMiJXThIoTPolsgvaBFg5k8jZ4j7DP8CHrf90aVzeKWYFHZ25r_Xox2SDWC3JDfYRWm9PoTbYCLD-EN2Da_a-A==?isAjax=1";
 
 const TEXT = {
   fr: { sub: "LA VILLE DE VOS RÊVES", title: "REGISTRE DE RAVIK — ACCÈS PUBLIC",
         prompt: "Entrez le code", button: "CONSULTER", wait: "Consultation du registre…",
         found: "Code de déverrouillage :", unknown: "CODE INCONNU. Le registre ne répond pas.",
-        empty: "Entrez un code.", nocrypto: "Ce navigateur ne peut pas lire le registre (ouvrez la page en https)." },
+        empty: "Entrez un code.", nocrypto: "Ce navigateur ne peut pas lire le registre (ouvrez la page en https).",
+        mailAsk: "Code reconnu. Avant de l'afficher, le registre demande votre adresse email :",
+        mailButton: "ENVOYER", consent: "J'accepte de recevoir les nouvelles de Red Naks (prochains jeux, nouvelles). Désinscription en un clic.",
+        privacy: "Votre adresse ne sert qu'à cette liste de diffusion et n'est jamais revendue.",
+        badMail: "Adresse email invalide.", needConsent: "Cochez la case pour continuer.", sending: "Enregistrement…" },
   en: { sub: "THE CITY OF YOUR DREAMS", title: "RAVIK REGISTRY — PUBLIC ACCESS",
         prompt: "Enter the code", button: "LOOK UP", wait: "Searching the registry…",
         found: "Unlock code:", unknown: "UNKNOWN CODE. The registry does not answer.",
-        empty: "Enter a code.", nocrypto: "This browser cannot read the registry (open the page over https)." },
+        empty: "Enter a code.", nocrypto: "This browser cannot read the registry (open the page over https).",
+        mailAsk: "Code recognised. Before showing it, the registry asks for your email address:",
+        mailButton: "SEND", consent: "I agree to receive news from Red Naks (upcoming games, stories). Unsubscribe in one click.",
+        privacy: "Your address is only used for this mailing list and is never sold.",
+        badMail: "Invalid email address.", needConsent: "Tick the box to continue.", sending: "Saving…" },
 };
 let lang = (navigator.language || "fr").toLowerCase().startsWith("fr") ? "fr" : "en";
 const $ = id => document.getElementById(id);
@@ -126,9 +151,39 @@ async function submit(value) {
   let code = null;
   try { code = await lookUp(value); } catch (e) { code = null; }
   await new Promise(r => setTimeout(r, 700)); // le temps d'un vieil ordinateur
-  show(code ? `<p>${t.found}</p><span class="code" id="result">${code}</span>` : `<p class="err" id="result">${t.unknown}</p>`);
   $("go").disabled = false;
+  if (!code) { show(`<p class="err" id="result">${t.unknown}</p>`); return; }
+  pending = code;
+  if (subscribed()) { reveal(); return; }
+  show("");
+  $("mail").classList.remove("hidden");
+  $("email").focus();
 }
+
+// Session 55 (demande de l'auteur) : l'email est demandé avant de donner le code, une seule fois par navigateur.
+let pending = null;
+function subscribed() { try { return localStorage.getItem("ravik_mail") === "1"; } catch (e) { return false; } }
+function reveal() {
+  $("mail").classList.add("hidden");
+  show(`<p>${TEXT[lang].found}</p><span class="code" id="result">${pending}</span>`);
+}
+$("mail").addEventListener("submit", async e => {
+  e.preventDefault();
+  const t = TEXT[lang], email = $("email").value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { show(`<p class="err">${t.badMail}</p>`); return; }
+  if (!$("consent").checked) { show(`<p class="err">${t.needConsent}</p>`); return; }
+  $("mailGo").disabled = true;
+  show(`<p class="cursor">${t.sending}</p>`);
+  const data = new FormData();
+  data.append("EMAIL", email);
+  data.append("OPT_IN", "1");
+  data.append("email_address_check", "");
+  data.append("locale", lang);
+  try { await fetch(MAILING_URL, { method: "POST", mode: "no-cors", body: data }); } catch (err) { /* le code reste donné */ }
+  try { localStorage.setItem("ravik_mail", "1"); } catch (err) {}
+  $("mailGo").disabled = false;
+  reveal();
+});
 
 $("form").addEventListener("submit", e => { e.preventDefault(); submit($("code").value); });
 applyLang();
